@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 이 페이지는 자기 파일 말고는 어디에도 접속할 수 없습니다. 쓴 글이 밖으로 나갈 길을 브라우저가 막습니다. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>생기부 바이트 계산기</title>
+<meta name="description" content="생기부 내용을 붙여 넣으면 나이스 기준 바이트와 글자 수를 바로 보여 줍니다. 쓴 글은 서버로 보내지 않습니다.">
+<meta name="theme-color" content="#f5f4ef">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saenggibu-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header class="site">
+  <h1>생기부 바이트 계산기</h1>
+  <p class="private">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    쓴 글은 이 기기 밖으로 나가지 않아요
+  </p>
+</header>
+
+<main>
+  <section class="gauge" id="gauge" aria-label="바이트 결과">
+    <div class="sum">
+      <p class="total"><output id="bytes" for="text limit">0</output><span class="unit">바이트</span></p>
+      <p class="verdict" id="verdict">1,000바이트까지 쓸 수 있어요</p>
+    </div>
+    <div class="limit">
+      <label for="limit">바이트 제한</label>
+      <input id="limit" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1000" autocomplete="off">
+      <div class="presets" role="group" aria-label="자주 쓰는 제한">
+        <button type="button" data-limit="500">500</button>
+        <button type="button" data-limit="1000">1000</button>
+        <button type="button" data-limit="1500">1500</button>
+        <button type="button" data-limit="2100">2100</button>
+      </div>
+    </div>
+    <div class="meter" aria-hidden="true"><span id="fill"></span></div>
+  </section>
+
+  <section class="write" aria-labelledby="text-label">
+    <div class="write-head">
+      <label id="text-label" for="text">내용</label>
+      <div class="actions">
+        <span class="tip" id="tip" role="status"></span>
+        <button type="button" id="clear" disabled>모두 지우기</button>
+        <button type="button" id="copy" class="main" disabled>복사</button>
+      </div>
+    </div>
+    <div class="paper">
+      <div class="sheet">
+        <div class="mirror" id="mirror" aria-hidden="true"></div>
+        <textarea id="text" rows="1" spellcheck="false" autocomplete="off" placeholder="여기에 쓰거나 붙여 넣으세요. 제한을 넘은 부분은 붉게 표시돼요."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="detail" aria-label="자세한 개수">
+    <dl class="lengths">
+      <div><dt>글자 수</dt><dd id="chars">0</dd></div>
+      <div><dt>공백 빼고</dt><dd id="solid">0</dd></div>
+    </dl>
+    <table>
+      <caption class="sr">종류별 개수와 바이트</caption>
+      <thead><tr><th scope="col">종류</th><th scope="col">개수</th><th scope="col">바이트</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="marks" id="marks" hidden>
+      <h2>사용한 특수문자</h2>
+      <ul id="mark-list"></ul>
+    </div>
+    <details>
+      <summary>계산 기준</summary>
+      <ul>
+        <li>한글 3, 줄바꿈 2, 영문·숫자·공백·특수문자 1바이트로 셉니다.</li>
+        <li>가운뎃점(·), 둥근 따옴표(“ ”)처럼 자판에 없는 문자는 3바이트입니다.</li>
+        <li>1학기와 2학기가 제한을 함께 쓰면, 제한에서 1학기 바이트를 뺀 값을 넣으세요.</li>
+        <li>남은 글자 수는 띄어쓰기와 특수문자를 고려한 어림값입니다.</li>
+        <li>최종 바이트는 나이스에 입력한 뒤 한 번 더 확인하세요.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<p class="sr" id="announce" role="status"></p>
+<noscript><p class="noscript">바이트를 계산하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+</body>
+</html>
