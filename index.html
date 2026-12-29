@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>생기부 바이트 계산기</title>
-<meta name="description" content="생기부 내용을 붙여 넣으면 나이스 기준 바이트와 글자 수를 바로 보여 줍니다. 쓴 글은 서버로 보내지 않습니다.">
+<meta name="description" content="생기부 내용을 붙여 넣으면 나이스 기준 바이트와 글자 수를 바로 보여 줍니다. 생기부 작성 요령도 함께 볼 수 있습니다. 쓴 글은 서버로 보내지 않습니다.">
 <meta name="theme-color" content="#f5f4ef">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/saenggibu-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,15 +15,21 @@
 <script src="app.js" type="module"></script>
 </head>
 <body>
+<aside class="speller" aria-label="맞춤법 검사 안내">
+  <p><strong>오탈자와 띄어쓰기는 반드시 맞춤법 검사기에서 검사하세요.</strong> <span>학생 이름처럼 알아볼 수 있는 내용은 빼고 붙여 넣으세요.</span></p>
+  <a id="speller" href="https://nara-speller.co.kr/speller/" target="_blank" rel="noopener noreferrer"><span id="speller-label">맞춤법 검사기 열기</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9 7h8v8"/></svg></a>
+</aside>
 <header class="site">
   <h1>생기부 바이트 계산기</h1>
   <p class="private">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
     쓴 글은 이 기기 밖으로 나가지 않아요
   </p>
+  <button type="button" id="view" class="guide-button">생기부 작성 요령</button>
 </header>
 
-<main>
+<main id="calc">
   <section class="gauge" id="gauge" aria-label="바이트 결과">
     <div class="sum">
       <p class="total"><output id="bytes" for="text limit">0</output><span class="unit">바이트</span></p>
@@ -33,15 +39,16 @@
       <label for="limit">바이트 제한</label>
       <input id="limit" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1000" autocomplete="off">
       <div class="presets" role="group" aria-label="자주 쓰는 제한">
-        <button type="button" data-limit="500">500</button>
         <button type="button" data-limit="1000">1000</button>
         <button type="button" data-limit="1500">1500</button>
         <button type="button" data-limit="2100">2100</button>
+        <button type="button" data-limit="3000">3000</button>
       </div>
     </div>
     <div class="meter" aria-hidden="true"><span id="fill"></span></div>
   </section>
 
+  <div class="left">
   <section class="write" aria-labelledby="text-label">
     <div class="write-head">
       <label id="text-label" for="text">내용</label>
@@ -54,10 +61,20 @@
     <div class="paper">
       <div class="sheet">
         <div class="mirror" id="mirror" aria-hidden="true"></div>
-        <textarea id="text" rows="1" spellcheck="false" autocomplete="off" placeholder="여기에 쓰거나 붙여 넣으세요. 제한을 넘은 부분은 붉게 표시돼요."></textarea>
+        <textarea id="text" rows="1" spellcheck="false" autocomplete="off" placeholder="여기에 쓰거나 붙여 넣으세요. 제한을 넘은 부분은 붉게, 확인할 표현은 주황 밑줄로 표시돼요."></textarea>
       </div>
     </div>
   </section>
+
+  <section class="hints" id="hints" aria-labelledby="hints-title">
+    <div class="hints-head">
+      <h2 id="hints-title">간단 검사</h2>
+      <button type="button" id="fix-all" hidden>확실한 것 모두 고치기</button>
+    </div>
+    <p id="hints-note"></p>
+    <ul id="hint-list"></ul>
+  </section>
+  </div>
 
   <section class="detail" aria-label="자세한 개수">
     <dl class="lengths">
@@ -85,6 +102,7 @@
     </details>
   </section>
 </main>
+<section id="guide" class="guide" hidden></section>
 <p class="sr" id="announce" role="status"></p>
 <noscript><p class="noscript">바이트를 계산하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 </body>
